@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <conio.h>  // getch() - nacita klavesu bez stlacenia Enter (iba Windows)
 
 #define RIADKY 11
 #define STLPCE 23
@@ -108,11 +109,20 @@ void precitajRiadok(char *pole, int velkost) {
     }
 }
 
-// nacita riadok, ale vrati iba jeho prvy znak
+// nacita jednu klavesu hned po stlaceni, netreba Enter
 char precitajZnak(void) {
-    char riadok[100];
-    precitajRiadok(riadok, sizeof(riadok));
-    return riadok[0];
+    return _getch();
+}
+
+// vymaze obrazovku, aby sa mapa vykreslila vzdy na rovnakom mieste
+void vymazObrazovku(void) {
+    system("cls");
+}
+
+// pocka, kym hrac stlaci nejaku klavesu, aby si stihol precitat text
+void pockajNaKlaves(void) {
+    printf("\nStlac lubovolnu klavesu...");
+    _getch();
 }
 
 // hrac si vyberie moznost od 1 po pocet
@@ -121,9 +131,10 @@ int vyberMoznost(int pocet) {
         printf("Tvoja volba: ");
         char c = precitajZnak();
         if (c >= '1' && c < '1' + pocet) {
+            printf("%c\n", c);  // vypiseme volbu, lebo _getch ju sam nezobrazi
             return c - '0';
         }
-        printf("Neplatna volba, skus znova.\n");
+        printf("\nNeplatna volba, skus znova.\n");
     }
 }
 
@@ -425,8 +436,8 @@ enum StavHry pohniHraca(char mapa[][STLPCE + 1], struct Hrac *hrac, int dx, int 
 
     char policko = mapa[novyY][novyX];
 
+    // strom - hrac sa nepohne
     if (policko == 'T') {
-        printf("Cez husty les sa neda prejst.\n");
         return HRA_POKRACUJE;
     }
 
@@ -434,6 +445,7 @@ enum StavHry pohniHraca(char mapa[][STLPCE + 1], struct Hrac *hrac, int dx, int 
     if (policko == 'W') {
         dialogSCarodejom(hrac);
         mapa[novyY][novyX] = '.';  // po rozhovore carodej zmizne z mapy
+        pockajNaKlaves();
         return HRA_POKRACUJE;
     }
 
@@ -441,6 +453,7 @@ enum StavHry pohniHraca(char mapa[][STLPCE + 1], struct Hrac *hrac, int dx, int 
     if (policko == 'X') {
         if (pocetPriser(mapa) > 0) {
             printf("Les ta nepusti, kym su tu prisery!\n");
+            pockajNaKlaves();
             return HRA_POKRACUJE;
         }
         return HRA_VYHRA;
@@ -450,9 +463,11 @@ enum StavHry pohniHraca(char mapa[][STLPCE + 1], struct Hrac *hrac, int dx, int 
     int index = najdiPriseru(policko);
     if (index != -1) {
         if (!chceBojovat(hrac, index)) {
+            pockajNaKlaves();
             return HRA_POKRACUJE;  // hrac si to rozmyslel a ostava na mieste
         }
         int vysledok = boj(hrac, index);
+        pockajNaKlaves();  // aby hrac videl, ako boj skoncil
         if (vysledok == -1) {
             return HRA_PREHRA;
         }
@@ -522,6 +537,7 @@ void novaHra(char mapa[][STLPCE + 1], struct Hrac *hrac) {
     printf("\n%s sa prebudil uprostred zacarovaneho lesa.\n", hrac->meno);
     printf("Z lesa ta pusti az vtedy, ked porazis vsetky prisery.\n");
     printf("Na konci caka Lesny duch - bez 5. levelu nemas sancu.\n");
+    pockajNaKlaves();
 }
 
 // Main hlavna funkcia, odtialto sa hra spusta
@@ -545,10 +561,11 @@ int main(void) {
 
     // hlavny cyklus hry, opakuje sa az kym hrac nevyhra, nezomrie alebo neodide
     while (1) {
+        vymazObrazovku();
         vypisMapu(mapa, &hrac);
         vypisStatistiky(&hrac);
         printf("  Zostava priser: %d\n", pocetPriser(mapa));
-        printf("\n[w/a/s/d] pohyb   [q] koniec\n> ");
+        printf("\n[w/a/s/d] pohyb   [q] koniec\n");
 
         char prikaz = precitajZnak();
         enum StavHry stav = HRA_POKRACUJE;
@@ -565,19 +582,19 @@ int main(void) {
         } else if (prikaz == 'q' || prikaz == 'Q') {
             printf("Dovidenia!\n");
             return 0;
-        } else {
-            printf("Neznamy prikaz.\n");
         }
 
         if (stav == HRA_PREHRA) {
             printf("\n========== GAME OVER ==========\n");
             printf("Les si ta navzdy nechal. Skus to znova od zaciatku.\n");
+            pockajNaKlaves();
             return 0;
         }
         if (stav == HRA_VYHRA) {
             printf("\n=========== VYHRA! ===========\n");
             printf("%s porazil vsetky prisery a vysiel zo zacarovaneho lesa!\n", hrac.meno);
             vypisStatistiky(&hrac);
+            pockajNaKlaves();
             return 0;
         }
     }
