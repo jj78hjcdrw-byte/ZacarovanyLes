@@ -6,20 +6,22 @@ Hráč zablúdil v začarovanom lese. Aby sa dostal von, musí poraziť pavúka,
 
 ## Kompilácia a spustenie
 
-```
-gcc hra.c -o hra
-./hra
-```
+Hra funguje iba na Windows, lebo používa knižnicu `<conio.h>`. Kompilácia cez MSYS2:
 
-Na Windows (MSYS2): `gcc hra.c -o hra.exe` a spustiť `hra.exe`.
+```
+gcc hra.c -o hra.exe
+.\hra.exe
+```
 
 ## Ovládanie
 
+Netreba stláčať Enter, hra reaguje hneď po stlačení klávesy. Enter sa používa iba pri zadaní mena.
+
 | Kláves | Akcia |
 |---|---|
-| `w` `a` `s` `d` + Enter | pohyb hore / doľava / dole / doprava |
-| `q` + Enter | koniec hry |
-| `1` `2` `3` `4` + Enter | výber v boji, dialógu a menu |
+| `w` `a` `s` `d` | pohyb hore / doľava / dole / doprava |
+| `q` | koniec hry |
+| `1`–`4` | výber v boji, dialógu a menu |
 
 ## Mapa
 
@@ -56,6 +58,7 @@ TTTTTTTTTTTTTTTTTTTTTTT
 
 | Prvok | Funkcie | Popis |
 |---|---|---|
+| **Quality of Life** | `precitajZnak`, `vymazObrazovku`, `pockajNaKlaves` | Ovládanie bez Enter cez `_getch()` z `<conio.h>`. Pred každým ťahom sa obrazovka vymaže (`system("cls")`), takže mapa sa prekresľuje na rovnakom mieste |
 | **Mapa** | `vypisMapu`, `pohniHraca`, `pocetPriser` | 2D mapa 11×23 (`char mapa[11][24]`), hráč sa môže voľne pohybovať, pohyb WASD, stromy blokujú cestu, východ `X` sa otvorí až po porazení všetkých príšer |
 | **Boj** | `boj`, `chceBojovat`, `rozhodniSilnyUder`, `vypocitajPoskodenie`, `najdiPriseru` | Boj s 5 príšerami. Hráč aj príšery majú HP, útok a obranu. Príšera občas pripraví silný úder (2× poškodenie) a hráča vopred varuje – vtedy sa oplatí brániť. Akcie: útok, obrana (tretina poškodenia), liečivý lektvar (5 na celú hru, +40 HP), útek (pred bossom nie). |
 | **Levely** | `pridajXp`, `zvysLevel` | Za porazenie príšery hráč dostane XP. Levely 1–5 (XP: 20, 50, 90, 140). Pri leveli +15 Max HP, +3 útok, +2 obrana a plné HP |
@@ -89,6 +92,5 @@ Hráč si na začiatku vyberie povolanie (`enum Profesia`):
 | Bojovník (`FIGHTER`) | 60 | 9 | 4 |
 | Mág (`MAGE`) | 50 | 12 | 3 |
 | Zlodej (`THIEF`) | 50 | 8 | 6 |
-
 
 Texty v hre sú bez diakritiky, aby sa správne zobrazovali v každom termináli (aj vo Windows konzole).
