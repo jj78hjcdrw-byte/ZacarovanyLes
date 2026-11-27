@@ -19,7 +19,7 @@ Na Windows (MSYS2): `gcc hra.c -o hra.exe` a spustiť `hra.exe`.
 |---|---|
 | `w` `a` `s` `d` + Enter | pohyb hore / doľava / dole / doprava |
 | `q` + Enter | koniec hry |
-| `1` `2` `3` + Enter | výber v boji, dialógu a menu |
+| `1` `2` `3` `4` + Enter | výber v boji, dialógu a menu |
 
 ## Mapa
 
